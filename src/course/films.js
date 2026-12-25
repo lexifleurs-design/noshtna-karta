@@ -1,4 +1,5 @@
 // One 30-40 second film per lesson. Each line: picture > what is in it > spoken caption. *word* gets the marker.
+import{RAW2,SEQ2}from'./films2.js';
 const T=s=>s.trim().split('\n').map(l=>l.split('>').map(x=>x.trim()));
 const RAW={
 k1:`t>orb>Идея или план?>„Да пазим границата с дронове.“ Това *стратегия* ли е? Още не.
@@ -487,7 +488,7 @@ s>drum:Спешност;crew:Коалиция;star:Обща визия>Пром�
 s>globe:Обединител;gear:Интегратор;shake:Преговарящ;pct:Арбитър>Консенсусът има четири роли: *обединител*, интегратор, преговарящ, арбитър.
 x>stamp>Заповедта мести хората. Консенсусът ги *задържа*.
 q>@owl>Кой ефект би пропуснал?`};
-export const FILM=Object.fromEntries(Object.entries(RAW).map(([k,v])=>[k,T(v)]));
+export const FILM=Object.fromEntries(Object.entries({...RAW,...RAW2}).map(([k,v])=>[k,T(v)]));
 export const sec=t=>Math.max(4,1.5+t.replace(/\*/g,'').length/13.6);
 // strips whose pieces follow one another get arrows; plain lists do not
-export const SEQ=new Set('k2.1 k2.3 k4.1 c6.1 n1.2 n1.4 n2.3 n4.1 n4.2 n4.3 n6.3 o1.1 o1.3 o6.4 o7.1 o8.1 s1.2 s4.1 s4.2 s6.1 s7.1 s7.4 s8.2 s9.2 s10.3 s14.1 s16.1 s17.3 l2.1 l9.1 l9.3 l12.1 l12.2 r1.1 r3.1 r3.4 r6.1'.split(' '));
+export const SEQ=new Set('k2.1 k2.3 k4.1 c6.1 n1.2 n1.4 n2.3 n4.1 n4.2 n4.3 n6.3 o1.1 o1.3 o6.4 o7.1 o8.1 s1.2 s4.1 s4.2 s6.1 s7.1 s7.4 s8.2 s9.2 s10.3 s14.1 s16.1 s17.3 l2.1 l9.1 l9.3 l12.1 l12.2 r1.1 r3.1 r3.4 r6.1'.split(' ').concat(SEQ2));

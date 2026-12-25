@@ -7,7 +7,7 @@ import{PL}from'./index.js';
 import{sprite}from'./snap.js';
 import{sec,SEQ}from'./films.js';
 const FW=1600,FH=900,F=(s,b=700)=>`${b} ${s}px Philosopher,Georgia,serif`,INK='#1d1b45',CR='#fff3dc',YL='#ffd23f',RD='#f0523d';
-export const PAL={kon:['#f58f3a','#ffd23f','#5a2f8a'],nato:['#2446b8','#ffd23f','#19a79a'],nos:['#f0523d','#ffd23f','#2f55e0'],oos:['#2f55e0','#ffd23f','#f0523d'],gs:['#6f7ff2','#ffd23f','#f58fae'],ld:['#a55cc8','#ffd23f','#19a79a'],res:['#19a79a','#ffd23f','#f0523d']};
+export const PAL={war:['#d8432f','#ffd23f','#2a2a6a'],kri:['#ff7a4a','#ffd23f','#1f7fa8'],arm:['#3f9a4a','#ffd23f','#2446b8'],vs:['#5a4fc8','#ffd23f','#f0523d'],kon:['#f58f3a','#ffd23f','#5a2f8a'],nato:['#2446b8','#ffd23f','#19a79a'],nos:['#f0523d','#ffd23f','#2f55e0'],oos:['#2f55e0','#ffd23f','#f0523d'],gs:['#6f7ff2','#ffd23f','#f58fae'],ld:['#a55cc8','#ffd23f','#19a79a'],res:['#19a79a','#ffd23f','#f0523d']};
 export const FL={on:false};let st=null;
 const cl=(a,b,v)=>v<a?a:v>b?b:v,ea=t=>1-Math.pow(1-cl(0,1,t),3),bk=t=>{t=cl(0,1,t);const c=1.9;return 1+(c+1)*Math.pow(t-1,3)+c*Math.pow(t-1,2)},h=n=>{const s=Math.sin(n*127.1+3.7)*43758.5453;return s-Math.floor(s)};
 const mkc=(w,q)=>{const c=document.createElement('canvas');c.width=w;c.height=q;return c};
