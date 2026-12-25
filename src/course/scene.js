@@ -1,0 +1,22 @@
+// The places of the lessons: a plush and clay landscape for every kind of site
+import * as k from '../kit.js';
+import{model}from'../bg/map3d.js';
+const{V,X,S,R,B,Cy,El,Gp,bake,cast,folk,house,tree,dome,shroom,dress,theme,island,sky3,placeP}=k;
+const CZ=3.4,CC=['#f0523d','#2f55e0','#2fae6a','#ffd23f','#a55cc8','#f58fae','#19a79a','#f2a62c'];
+export const flag=(x,z,h=4.2)=>{const g=Gp(X.live,[x,X.ground(x,z),z]);Cy(.05,.07,h,'#e9dcc0',[0,h/2,0],null,g,10);['#ffffff','#1f9a5c','#e0291f'].forEach((c,i)=>B(1.5,.3,.05,'~'+c,[.8,h-.2-i*.3,0],null,g));bake(g);return g};
+export const big=(kd,x,z,s,ry=0,c)=>{const g=model(kd,c);g.position.set(x,X.ground(x,z),z);g.scale.setScalar(s);g.rotation.y=ry;X.live.add(g);return g};
+export const SOL=[['dog','helmet'],['bunny','helmet'],['cat','beret'],['mouse','cap'],['duck','helmet']];
+const RO=['#f0523d','#19a79a','#f58fae','#2f55e0','#f2a62c'];export const hs=(L,wl)=>L.forEach(([x,z,ry,w=2.6],i)=>house(x,z,{c:RO[i%5],ry,w,h:w*.62,wall:wl||'#ffe6e0'}));
+export const SC={
+sofia:{th:'lilac',cols:['#f7a3a0','#f58f95','#ffb9a8'],pc:'#ffd23f',d:['#2f55e0','#f58fae','#2440c0'],f(){big('sofia',0,-15,3.3);flag(-6.4,-9);flag(6.4,-9);hs([[-14,-13,.4,3.6],[13,-13,-.4,3.6],[-19,-7,.8,3]])}},
+land:{th:'cobalt',cols:['#8fd04a','#6fbe46','#b6dc4e'],pc:'#ffd9b8',d:['#0f8f86','#12705a','#f2a62c'],f(){big('tank',-7,-10,2.6,.4);big('barracks',8,-11,2.3,-.4,'#3f9a4a');flag(0,-9)}},
+air:{th:'peri',cols:['#f7a3a0','#ffb9a0','#f58f95'],pc:'#ffe6e0',d:['#0f8f86','#f58fae','#12705a'],f(){big('air',0,-14,3.2,.08);flag(-8,-8)}},
+sea:{th:'cobalt',cols:['#ffcfa0','#ffbf94','#ffdcb0'],pc:'#ffffff',sea:1,f(){big('sea',2,-14.5,2.7,.15);flag(-7,-8);hs([[-13,-8,.7],[12,-7,-.8]])}},
+nuke:{th:'sunset',cols:['#1fa08e','#12857a','#5fc46a'],pc:'#ffd9b8',d:['#2f55e0','#0a7470','#f58fae'],f(){big('nuke',0,-15,3.4);flag(-8,-9)}},
+nato:{th:'peri',cols:['#6fbe46','#8fd04a','#2fa85c'],pc:'#ffd9b8',d:['#0f8f86','#2f55e0','#12705a'],f(){big('nato',0,-13,2.9);flag(-6,-8);flag(6,-8)}},
+gate:{th:'sunset',cols:['#ffb347','#f79a5a','#ffd06a'],pc:'#ffe6e0',d:['#f0523d','#f58fae','#a55cc8'],f(){big('gate',0,-12,2.9);flag(-6.5,-9)}},
+bridge:{th:'aqua',cols:['#1fa08e','#5fc46a','#12857a'],pc:'#ffd9b8',sea:1,f(){big('bridge',0,-14,3.2).position.y-=2.2;flag(-7,-8);hs([[-13,-8,.7],[13,-8,-.7]])}},
+vt:{th:'aqua',cols:['#a8dc4a','#7fc846','#c6e45a'],pc:'#ffd23f',d:['#7fc846','#5aa83e','#a8dc4a'],f(){big('citadel',0,-15,2.6,0,'#f0523d');hs([[-10,-10,.5],[10,-10,-.5],[15,-6,-.8]]);flag(4,-9)}},
+mountain:{th:'lilac',cols:['#12857a','#1fa08e','#5fc46a'],pc:'#c6e45a',d:['#0a7470','#12705a','#0f8f86'],up:1.5,f(){hs([[-8,-10,.3],[-4,-12.5,.1],[7,-10.5,-.3]],'#ffffff');for(let i=0;i<14;i++)tree(-18+i*2.7,-15-(i%3)*2,1.5,undefined,0);flag(2,-9)}},
+village:{th:'sunset',cols:['#2f55e0','#2846cc','#3f6af0'],pc:'#ffcfc4',d:['#f58fae','#f7a3a0','#2f55e0'],f(){hs([[-9,-9.5,.5],[-5,-12,.2],[5,-9.5,-.2],[9.5,-12,-.4],[-14,-13,.6,3],[14,-14,-.5,3]]);flag(0,-9)}}};
+export function build(l,o={}){const s=SC[l.sc];X.mt.visible=false;theme(s.th);island({blobs:s.sea?[[0,12,46,26]]:[[0,0,60,54]],size:130,flats:[[0,1,11,.9],[0,-13,9,.9],[-10,-10,6,.9],[10,-10,6,.9]],hills:[],paths:[[[[0,26],[0,6]],2.4],[k.ringAt(0,CZ,28,2.1).concat([[2.1,CZ]]),1.2]],cols:s.cols.map(c=>'#'+new k.THREE.Color(c).offsetHSL(0,.06,-.07).getHexString()),pathc:s.pc,seed:300+l.id.length*7+l.id.charCodeAt(l.id.length-1)});sky3(7,'#f3e9ff',70);if(s.d)for(let i=0;i<25;i++){const a=-2.6+i*.217,q=i%2,R=q?44+(i*7%5):33+(i*5%4);const x=Math.sin(a)*R,z=-Math.cos(a)*R*.9;dome(x,z,q?11+(i%3)*2:7+(i%4)*1.3,(q?15+(i*3%4)*2.4:6+(i%3)*1.8)*(s.up||1),s.d[q?i%4==1?1:2:0])}s.f();for(let i=0;i<9;i++){const a=i*2.4,r=8+i*1.5,x=Math.cos(a)*r,z=Math.sin(a)*r-3;if(X.ground(x,z)>.2&&Math.abs(x)>5)shroom(x,z,1.4+i%3*.7)}cast(l.who,l.who,...(o.who||[2.6,5.6]),{s:1.15,...(l.who=='badger'?{hat:'cap',hc:'#2f55e0',uni:1}:l.who=='mole'?{glasses:1}:{})});const mil=!['village','sofia'].includes(l.sc);R.crew=(o.crew===false?[]:SOL).map(([q,h],i)=>folk(q,(i-2)*1.9,-4.6-Math.abs(i-2)*.3,{s:1.15,...(mil&&i!=1&&i!=4?{hat:h,uni:1,hc:h=='beret'?'#f0523d':h=='cap'?'#2f55e0':'#3a8a45'}:{btn:'#ffffff',fit:[['#f0523d','#3f8fe8','#ffd23f'],['#ffd23f','#a55cc8','#f0523d'],['#2f55e0','#ffb347','#5a2230'],['#a55cc8','#2fae6a','#ffd23f'],['#f58fae','#2f55e0','#ffffff']][i]})}));dress(o.free?34:46,{free:o.free||[[0,1,10],[0,-12,13],[0,14,5]],r:27,min:0});placeP(...(o.at||[0,CZ+.2,0]))}

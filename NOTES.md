@@ -25,3 +25,13 @@ Tests (Playwright, serve this folder on port 8123): `les.py all` plays every les
 - New lesson checklist: chapters, film, study case, `FMT`, then `node tests/chk.mjs`.
 
 Tests: `les2.py all 1 0` plays every lesson, `les2.py ids 0.6 0.3` with mistakes, `ov.py ids` looks for overflow, `film.py x ids` pictures of films, `bg2.py` a whole mandate, `real8.py` real mouse and keyboard in real time.
+
+## Мисии, глас, звук, записване
+- `src/course/mission.js`: мисиите от първо лице. `ACT` са осемте вида задачи, `plan()` избира части за урока, `right()` и `wrong()` са последствията и резервите.
+- `src/course/mis.js`: ролята и положението за всеки урок (измислени).
+- `src/course/scene.js`: местата. `src/course/run.js`: редът урок → мисия → изпит.
+- `src/voice.js` + `src/tts/`: български говор с eSpeak NG (GPL-3.0); `CH` е гласът на всяко животно.
+- `src/audio.js`, `src/sfx.js`: синтезирани звуци според предмета, мястото и движението.
+- `src/save.js`: напредъкът в браузъра (ключ `nightmap1`, запазен от старото име) и файлът с копие.
+- `src/folk.js`: плюшените герои с глинени части.
+- `tests/mi.py` минава мисиите сам, `tests/drv.py` кара с истински клавиши, `tests/sv.py` проверява записването.

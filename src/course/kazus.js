@@ -247,7 +247,9 @@ r8:`От заплати към техника>р>По слайдовете пр�
 export const KAZ=Object.fromEntries(Object.entries({...RAW,...KRAW2}).map(([k,v])=>{const[a,...q]=v.trim().split('\n').map(l=>l.split('>').map(x=>x.trim()));return[k,{t:a[0],real:a[1]=='р',s:a[2],q:q.map(x=>({q:x[0],a:x.slice(1,-1),e:x[x.length-1]}))}]}));
 // how each lesson looks: m museum in the world, d investigation board, k map of Bulgaria, c council, v newspaper, n network, z duty centre
 export const FMT={k1:'c',k2:'m',k3:'d',k4:'z',k5:'v',k6:'n',p1:'z',p2:'k',p3:'d',p4:'c',p5:'c',c1:'m',c2:'z',c3:'n',c4:'k',c5:'d',c6:'c',c7:'v',n1:'m',n2:'v',n3:'k',n4:'d',n5:'c',n6:'z',n7:'m',n8:'d',o1:'v',o2:'c',o3:'z',o4:'k',o5:'n',o6:'m',o7:'k',o8:'v',o9:'c',s1:'m',s2:'v',s3:'k',s4:'c',s5:'d',s6:'m',s7:'v',s8:'d',s9:'z',s10:'c',s11:'n',s12:'m',s13:'d',s14:'n',s15:'c',s16:'v',s17:'n',s18:'v',l1:'c',l2:'m',l3:'z',l4:'c',l5:'n',l6:'v',l7:'c',l8:'z',l9:'m',l10:'d',l11:'c',l12:'v',t1:'d',t2:'n',m1:'d',m2:'d',m3:'n',m4:'v',m5:'d',m6:'n',r1:'z',r2:'d',r3:'m',r4:'n',r5:'c',r6:'v',r7:'m',r8:'k',...FMT2};
-export const FN={m:'Музей',d:'Разследване',k:'Карта',c:'Съвет',v:'Вестник',n:'Мрежа',z:'Дежурен център'};
+// the lessons that used to be a museum now open on one of the tables
+{let j=0;const K=Object.keys(FMT);K.forEach((id,i)=>{if(FMT[id]=='m'){let q;do q='dcvnz'[j++%5];while(q==FMT[K[i-1]]||q==FMT[K[i+1]]);FMT[id]=q}})}
+export const FN={d:'Разследване',k:'Карта',c:'Съвет',v:'Вестник',n:'Мрежа',z:'Дежурен център'};
 // strategy map: every project, event and bank question belongs to one lesson
 export const LP={radar:'a3',f16:'a4',stryker:'a2',mines:'a6',irist:'r5',people:'l4',reserve:'p3',brig:'o7',div:'c9',mob:'o9',blacksea:'c7',eu:'p2',cyber:'a8',eserv:'s14',border:'s17',crime:'v6',fire:'y7',court:'s8',prog:'r4',tax:'r7',safe:'p5',zone:'s12',raw:'b1',nuke:'n7',gas:'o6',homes:'s2',hosp:'o5',school:'s7',media:'i1',lead:'m1',safety:'s1',young:'s11',road:'r3',water:'y2',food:'s13',cult:'s3'};
 export const LE={mine:'a5',drone:'a3',hack:'s15',fake:'s5',flood:'a9',gas:'o6',migr:'v3',sabot:'v4',kfor:'c8',strike:'s2',fireb:'y5',edp:'r6',gps:'a8',elect:'i2',threat:'o3'};

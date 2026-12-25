@@ -5,7 +5,7 @@ import {folk} from './folk.js';
 import {prop,place,bake} from './props.js';
 import {M as k_M} from './walk.js';
 export * from './props.js';
-export const R={};
+export const R={};ui.kindOf=w=>R.cast?.[w]?.kind;
 export function begin(T,m){Object.assign(R,{T,m,i:0,N:0,mist:0,cast:{},names:{...T.cast},U:ui.U,sol:null,tok:0,lk:0});X.sol=()=>R.sol&&R.sol();X.ctl=true;X.dlg=null;X.spk=null;X.goal=null}
 export const steps=n=>{R.N=n};
 export const step=(h,p)=>{R.i++;ui.path(R.N?(R.ph?R.ph[R.i-1]:R.i==1?1:R.i>=R.N?3:2):null);ui.title(h,p||'',`${R.m.name}${R.N?` · ${R.i} / ${R.N}`:''}`);ui.stat('')};
@@ -47,7 +47,7 @@ export function stitches(a,b,c='*#ffcf7a',par=X.live){const n=Math.max(2,Math.ro
 // ---------- the tester plays by itself with real walking
 export async function autoMove(G,{walk=true}={}){const K=X.K;if(![P.p.x,P.p.y,P.p.z,P.yaw,P.pitch].every(isFinite))console.error('NAN '+R.m.id+' step '+R.i+' '+document.querySelector('#hud p').textContent);if(X.dlg){X.dlg();await G.step(1,.04);return'dlg'}if(R.bd&&R.bd()){await G.step(1,.04);return'bd'}let s=R.sol&&R.sol();if(s&&!s.do&&!s.go&&!s.use&&!s.take&&!s.put&&!s.drop)s=null;if(!s){await G.step(6,.05);return'idle'}
  if(s.do){s.do();await G.step(4,.04);return'do'}if(s.drop){X.dropItem?.();await G.step(4,.04);return'drop'}
- const o=s.use?s.use.at:s.take?s.take.g:s.put?s.put.p:null;const at=()=>s.go?V(s.go[0],0,s.go[1]):o.isVector3?o:o.isObject3D?o.getWorldPosition(V(0,0,0)):o.p;const r=s.go?(s.r||1.6):s.use?s.use.r>5?5.6:Math.min(1.7,(s.use.r||2.5)*.75):s.take?1.5:s.put.r>3?s.put.r*.7:Math.min(1.9,s.put.r+.4);
+ const o=s.use?s.use.at:s.take?s.take.g:s.put?s.put.p:null;const at=()=>s.go?V(s.go[0],0,s.go[1]):o.isVector3?o:o.isObject3D?o.getWorldPosition(V(0,0,0)):o.p;const r=s.go?(s.r||1.6):s.use?s.far?99:s.use.r>5?5.6:Math.min(1.7,(s.use.r||2.5)*.75):s.take?1.5:s.put.r>3?s.put.r*.7:Math.min(1.9,s.put.r+.4);
  let t=0,st=0,side=1,lx=P.p.x,lz=P.p.z;const far=()=>{const a=at();return Math.hypot(a.x-P.p.x,a.z-P.p.z)};K.ShiftLeft=1;
  while(far()>r&&t<900){const a=at();look(a.x,a.z);if(X.dlg)break;X.bot=st>0?[side,-.25]:[0,-1];if(st>0)st--;await G.step(1,.04);t++;if(t%14==0){if(Math.hypot(P.p.x-lx,P.p.z-lz)<.5){st=12;side=Math.random()<.5?-1:1;if(Math.random()<.4)K.Space=1}lx=P.p.x;lz=P.p.z}if(!walk&&t>3){const a=at();P.p.set(a.x+1,Math.max(0,X.ground(a.x+1,a.z))+.5,a.z);break}}
  X.bot=null;K.ShiftLeft=0;if(t>=900){console.error('STUCK '+R.m.id+' step '+R.i+' at '+[P.p.x.toFixed(1),P.p.z.toFixed(1)]+' to '+[at().x.toFixed(1),at().z.toFixed(1)]+' '+(s.use?(typeof s.use.prompt=='string'?s.use.prompt:'fn'):s.take?s.take.name:s.put?'put '+s.put.label:'go'));const a=at();P.p.set(a.x,X.ground(a.x,a.z)+.6,a.z+1.2)}
