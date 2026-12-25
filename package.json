@@ -1,0 +1,15 @@
+{
+  "name": "noshtna-karta",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Нощна карта: a first-person plush and clay strategy game that teaches from course files",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "@fontsource/philosopher": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "three": "^0.170.0"
+  }
+}
