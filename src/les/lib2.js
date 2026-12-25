@@ -2,7 +2,7 @@
 import * as k from '../kit.js';
 const{THREE,V,X,S,P,R,ui,B,Cy,El,Co,To,Sh,La,Gp,glow,every,stopF,until,sleep,tween,use,unuse,thing,prop,place,spot,delSpot,tag,burst,say,tell,task,pips,good,miss,choose,folk,fog,sky3,isleFar,bake,box,cyl,theme,island,arc,toss,target,rnd,TAU,ringAt,shuffle,pickOne,eyeP,fwd}=k;
 export const world=(th,isl,cols=['#8fae7a','#c9a27a'])=>{theme(th);island(isl);for(const[x,z,s]of[[-52,-40,1.8],[12,-64,2.2],[56,-26,1.7],[-58,22,1.6]])isleFar(x,z,s,cols);sky3(7)};
-export const ped=(x,z,c='#a79a94',h=.7,r=.55)=>{const g=Gp(X.live,[x,X.ground(x,z),z]);La([[0,0],[r,0],[r,.12],[r*.78,.2],[r*.7,h-.12],[r*.95,h-.06],[r*.95,h],[0,h]],c,[0,0,0],null,g,24);cyl(x,z,r*.95,X.ground(x,z)+h);g.top=h;return g};
+export const ped=(x,z,c='#cdbcf2',h=.7,r=.55)=>{const g=Gp(X.live,[x,X.ground(x,z),z]);La([[0,0],[r,0],[r,.12],[r*.78,.2],[r*.7,h-.12],[r*.95,h-.06],[r*.95,h],[0,h]],c,[0,0,0],null,g,24);cyl(x,z,r*.95,X.ground(x,z)+h);g.top=h;return g};
 // several right answers among real things
 export const pickAll=(L,o={})=>new Promise(r=>{const N=L.filter(q=>q.ok).length;let n=0;pips(0,N);for(const q of L)q.u=use(q.at,q.prompt,async()=>{if(q.b)return;if(!q.ok){miss(q.why,o.who);await q.bad?.(q);return}q.b=1;unuse(q.u);good(q.at,o.who);q.why&&tell(o.who||R.m.who,q.why);n++;pips(n,N);await q.f?.(q);if(n>=N){L.forEach(k=>unuse(k.u));R.sol=null;r()}},{...q.o});R.sol=()=>{const q=L.find(q=>q.ok&&!q.b);return q?{use:q.u}:null}});
 // yes with E, no with F

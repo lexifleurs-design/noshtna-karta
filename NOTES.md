@@ -8,6 +8,8 @@
 - `src/words.js` the 31 exam questions and the glossary (`lec:0` = general reference, no lecture yet).
 - `src/walk.js`, `kit.js`, `folk.js`, `props.js` first-person engine, characters, clay objects. `core.js` materials.
 
+Look: saturated felt and clay. Skies cobalt, lilac, sunset; round felt hills (`dome`), hat trees (`tree`), upright felt people with animal heads (`figure` in folk.js). Scene palettes in `SC`, run.js.
+
 Design rules: knowledge first. Order follows the presentations. Everything happens in Bulgaria. No walking, carrying, chasing or clocks in lessons. NATO, EU and Bulgarian facts are real; politicians are invented. Lettering: Philosopher.
 
 Tests (Playwright, serve this folder on port 8123): `les.py all` plays every lesson, `wrong.py` with wrong answers, `bg2.py '{"smart":1,"right":0.8}'` a whole mandate, `real7.py URL?dry=1` real mouse and keys.
