@@ -1,6 +1,6 @@
 // Exam questions made from every lesson, and which lesson each question belongs to
 import{ALL,CO}from'./index.js';import{LB}from'./kazus.js';import{BANK,BY,TOP}from'../bg/bank.js';
-TOP.res=['Ресурси и бюджет','#2f9f8f'];
+TOP.kon=['Концепции и стратегии','#b0637a'];TOP.res=['Ресурси и бюджет','#2f9f8f'];
 const cap=s=>s[0].toUpperCase()+s.slice(1),dot=s=>/[.!?“…]$/.test(s)?s:s+'.';
 export const num=id=>{const x=ALL.find(x=>x.l.id==id);return x?`${CO.indexOf(x.c)+1}.${x.i+1}`:''};
 export const les=id=>ALL.find(x=>x.l.id==id);

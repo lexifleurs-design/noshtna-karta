@@ -17,7 +17,7 @@ Tests (Playwright, serve this folder on port 8123): `les.py all` plays every les
 
 ## Lessons: film, lesson, trial, exam (Dec 2026)
 
-- `src/course/a.js … d.js` five courses; `e.js` holds lessons slotted in after a given lesson. A lesson is `les(id, name, place, scene, teacher, [chapters])`; a chapter is `ch(...)` (things + cases) or `ord(...)` (a sequence).
+- `src/course/a.js … d.js` five courses; `e.js` and `NOSX` in `f.js` hold lessons slotted in after a given lesson; `f.js` also has the courses on concepts and on NATO; `ksv.js` is the exam list of discipline 1003. A lesson is `les(id, name, place, scene, teacher, [chapters])`; a chapter is `ch(...)` (things + cases) or `ord(...)` (a sequence).
 - `src/course/films.js` one film script per lesson: `picture>contents>spoken caption`, `*word*` gets the marker. Pictures: `t` title, `v` two halves, `s` strip (arrows only if listed in `SEQ`), `n` number, `b` bars, `m` map, `x` crossed out, `w` network, `q` question. Aim for 420–520 characters. `film.js` draws it on a canvas, `snap.js` photographs the clay props as cut-outs.
 - `src/course/kazus.js` study cases (`р` real, `и` invented), `FMT` the table of each lesson, `LP`/`LE`/`LB` which lesson each project, event and bank question belongs to.
 - `src/course/boards.js` the tables: d investigation, k map, c council, v newspaper, n network, z duty centre, b scales (pairs), timeline (sequences), the study case. `m` (museum) lives in `run.js` in 3D.

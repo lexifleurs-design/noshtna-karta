@@ -56,3 +56,4 @@ body.lbo #top,body:has(#stg) #top{z-index:7}body.lbo #hud,body.lbo #dot,body.lbo
 .f-q article p{font-size:calc(var(--u)*33)}.f-q section h3{font-size:calc(var(--u)*39)}.f-q section button{font-size:calc(var(--u)*30)}
 .f-c .tz{min-width:0;flex:1 1 0!important;max-width:calc(var(--u)*420)}.f-c .dk,.f-d .dk,.f-b .dk{min-width:0;overflow:hidden}.f-c .tz b{overflow-wrap:anywhere}.f-c .bm[data-n="6"] b,.f-c .bm[data-n="5"] b{font-size:calc(var(--u)*22)}.f-n .tz{min-height:calc(var(--u)*132)}
 .km .qo{padding-block:calc(var(--u)*7) calc(var(--u)*9)}.km .qb{gap:calc(var(--u)*8)}
+.tz b,.tc b,.ts b{overflow-wrap:anywhere;hyphens:auto}.f-n .bm[data-n="5"] .tz b,.f-n .bm[data-n="6"] .tz b{font-size:calc(var(--u)*23.5)}.f-n .bm[data-n="5"] .tz,.f-n .bm[data-n="6"] .tz{padding-right:calc(var(--u)*18)}
