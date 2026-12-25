@@ -1,2 +1,2 @@
-const {CO}=await import('../src/course/index.js');const fs=await import('fs');const pr=fs.readFileSync('../src/props.js','utf8');
+const {CO}=await import('./src/course/index.js');const fs=await import('fs');const pr=fs.readFileSync('src/props.js','utf8');
 for(const c of CO){console.log(c.id,c.l.length,c.l.reduce((a,l)=>a+l.ch.length,0),c.l.reduce((a,l)=>a+l.ch.reduce((b,q)=>b+(q.C||[]).length,0),0));for(const l of c.l)for(const q of l.ch){const K=q.T.map(t=>t[0]);for(const t of q.T){if(!new RegExp('(^|[ ,])'+t[2]+'\\(g','m').test(pr))console.log('prop',l.id,t[2]);if(!t[3])console.log('why',l.id,t)}for(const e of q.C||[])if(!K.includes(e[0]))console.log('key',l.id,q.t,e)}}

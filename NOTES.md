@@ -13,3 +13,15 @@ Look: saturated felt and clay. Skies cobalt, lilac, sunset; round felt hills (`d
 Design rules: knowledge first. Order follows the presentations. Everything happens in Bulgaria. No walking, carrying, chasing or clocks in lessons. NATO, EU and Bulgarian facts are real; politicians are invented. Lettering: Philosopher.
 
 Tests (Playwright, serve this folder on port 8123): `les.py all` plays every lesson, `wrong.py` with wrong answers, `bg2.py '{"smart":1,"right":0.8}'` a whole mandate, `real7.py URL?dry=1` real mouse and keys.
+
+
+## Lessons: film, lesson, trial, exam (Dec 2026)
+
+- `src/course/a.js … d.js` five courses. A lesson is `les(id, name, place, scene, teacher, [chapters])`; a chapter is `ch(...)` (things + cases) or `ord(...)` (a sequence).
+- `src/course/films.js` one film script per lesson: `picture>contents>spoken caption`, `*word*` gets the marker. Pictures: `t` title, `v` two halves, `s` strip (arrows only if listed in `SEQ`), `n` number, `b` bars, `m` map, `x` crossed out, `w` network, `q` question. Aim for 420–520 characters. `film.js` draws it on a canvas, `snap.js` photographs the clay props as cut-outs.
+- `src/course/kazus.js` study cases (`р` real, `и` invented), `FMT` the table of each lesson, `LP`/`LE`/`LB` which lesson each project, event and bank question belongs to.
+- `src/course/boards.js` the tables: d investigation, k map, c council, v newspaper, n network, z duty centre, b scales (pairs), timeline (sequences), the study case. `m` (museum) lives in `run.js` in 3D.
+- `src/course/pool.js` exam questions generated from the chapters, `paper(id)` the six questions of a lesson.
+- New lesson checklist: chapters, film, study case, `FMT`, then `node tests/chk.mjs`.
+
+Tests: `les2.py all 1 0` plays every lesson, `les2.py ids 0.6 0.3` with mistakes, `ov.py ids` looks for overflow, `film.py x ids` pictures of films, `bg2.py` a whole mandate, `real8.py` real mouse and keyboard in real time.

@@ -15,7 +15,7 @@ export const cost=(S,p)=>Math.max(1,p.c-(S.cut&&p.c>1?1:0));
 export const income=S=>3+Math.floor(S.m.eff/15)+(S.def>3?-1:0);
 export const maxCap=S=>3+(S.lead?1:0);
 export const can=(S,p)=>S.done[p.id]?'done':S.run.some(r=>r.id==p.id)?'run':S.cap<1?'cap':S.mon<cost(S,p)?'mon':null;
-export const start=(S,p,o,right)=>{S.mon-=cost(S,p);S.cap--;S.run.push({id:p.id,left:p.h,k:right?1:.4,o})};
+export const start=(S,p,o,right,known)=>{S.mon-=cost(S,p);S.cap--;S.run.push({id:p.id,left:p.h,k:(right?1:.4)*(known?1.25:1),o})};
 const minL=S=>Math.min(...OBL.map(o=>S.lvl[o.id]||0));
 export const finish=(S,r)=>{const p=PB[r.id];S.done[p.id]={k:r.k,o:r.o};add(S,p.fx,r.k);const poor=(S.lvl[r.o]||0)<=minL(S);S.lvl[r.o]=(S.lvl[r.o]||0)+1;if(p.at=='any'&&poor){add(S,{coh:2});return true}return false};
 export const shields=(S,e)=>Object.keys(S.done).filter(i=>PB[i]&&PB[i].tg.some(t=>e.tg.includes(t)||t=='all'));
