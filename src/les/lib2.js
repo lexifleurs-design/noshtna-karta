@@ -1,5 +1,5 @@
 // Shared pieces for the second topic
-import * as k from '../kit.js';
+import * as k from '../kit.js';import{pillar,garland}from'../detail.js';
 const{THREE,V,X,S,P,R,ui,B,Cy,El,Co,To,Sh,La,Gp,glow,every,stopF,until,sleep,tween,use,unuse,thing,prop,place,spot,delSpot,tag,burst,say,tell,task,pips,good,miss,choose,folk,fog,sky3,isleFar,bake,box,cyl,theme,island,arc,toss,target,rnd,TAU,ringAt,shuffle,pickOne,eyeP,fwd}=k;
 export const world=(th,isl,cols=['#8fae7a','#c9a27a'])=>{theme(th);island(isl);for(const[x,z,s]of[[-52,-40,1.8],[12,-64,2.2],[56,-26,1.7],[-58,22,1.6]])isleFar(x,z,s,cols);sky3(7)};
 export const ped=(x,z,c='#cdbcf2',h=.7,r=.55)=>{const g=Gp(X.live,[x,X.ground(x,z),z]);La([[0,0],[r,0],[r,.12],[r*.78,.2],[r*.7,h-.12],[r*.95,h-.06],[r*.95,h],[0,h]],c,[0,0,0],null,g,24);cyl(x,z,r*.95,X.ground(x,z)+h);g.top=h;return g};
@@ -18,7 +18,7 @@ export const events=async(EV,L,o={})=>{const N=EV.length,sec=o.sec||26,who=o.who
 export function thrower(tip,o={}){let cd=0;const f=()=>{if(X.dlg||!X.ctl||X.t<cd)return false;cd=X.t+.32;P.reach=1;S.whoosh();const g=Gp(X.live);El(.17,.17,.17,o.c||pickOne(['#e4695c','#f0c64a','#5fa7a0','#c983a2']),[0,0,0],null,g,14);const d=fwd();toss(g,eyeP().add(d.clone().multiplyScalar(.6)),d.multiplyScalar(o.v||17).add(V(0,2.2,0)),{r:.24,life:3.4,g0:9});return true};X.onE=f;X.onClick=()=>{if(X.foc)return false;f();return true};X.tip=tip;return()=>{X.onE=X.onClick=null;X.tip=''}}
 export const flagRow=(x,z,ry,c,t)=>{const g=prop('flagp',{c});place(g,x,z,ry,1.5);return t?tag(g,t,{y:1.9,st:'dark',far:20}):g};
 // a clay arch gate
-export const arch=(x,z,ry,c,w=1.6)=>{const g=Gp(X.live,[x,X.ground(x,z),z],[0,ry,0]);for(const q of[-1,1]){La([[.3,0],[.3,.2],[.18,.3],[.16,2],[.26,2.1],[0,2.2]],'#f3e6c4',[q*w,0,0],null,g,16);El(.24,.24,.24,c,[q*w,2.35,0],null,g,16);cyl(x+Math.cos(ry)*q*w,z-Math.sin(ry)*q*w,.32,3)}To(w,.13,c,[0,2.1,0],null,g,Math.PI);bake(g);return g};
+export const arch=(x,z,ry,c,w=1.6)=>{const g=Gp(X.live,[x,X.ground(x,z),z],[0,ry,0]);for(const q of[-1,1]){La([[.3,0],[.3,.2],[.18,.3],[.16,2],[.26,2.1],[0,2.2]],'#f3e6c4',[q*w,0,0],null,g,16);El(.24,.24,.24,c,[q*w,2.35,0],null,g,16);cyl(x+Math.cos(ry)*q*w,z-Math.sin(ry)*q*w,.32,3)}To(w,.15,c,[0,2.1,0],null,g,Math.PI);for(let i=0;i<9;i++){const a=(i+.5)/9*Math.PI;To(.165,.02,'#fff3dc',[Math.cos(a)*w,2.1+Math.sin(a)*w,0],[Math.PI/2,a,0],g)}for(const q of[-1,1])pillar(g,q*w,c);garland(g,w*1.86,2.5,.14,6,.3);bake(g);return g};
 // tidy away what an earlier step left behind
 export const clean=async L=>{const G=L.map(q=>q.isObject3D?q:q.g||q.f?.g||(q.at&&q.at.isObject3D?q.at:q.at?.g)).filter(Boolean);k.killTags(G);for(const g of G){const p=g.position;X.cols=X.cols.filter?(X.cols.splice(0,X.cols.length,...X.cols.filter(c=>!(c.x!=null&&Math.hypot(c.x-p.x,c.z-p.z)<.25))),X.cols):X.cols;const s0=g.scale.x;tween(.4,q=>g.scale.setScalar(Math.max(.01,s0*(1-q)))).then(()=>X.live.remove(g))}await sleep(.45)};
 export{k};

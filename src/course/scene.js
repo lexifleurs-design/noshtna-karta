@@ -1,9 +1,9 @@
 // The places of the lessons: a plush and clay landscape for every kind of site
 import * as k from '../kit.js';
-import{model}from'../bg/map3d.js';
+import{model}from'../bg/map3d.js';import{sew,rope}from'../detail.js';
 const{V,X,S,R,B,Cy,El,Gp,bake,cast,folk,house,tree,dome,shroom,dress,theme,island,sky3,placeP}=k;
 const CZ=3.4,CC=['#f0523d','#2f55e0','#2fae6a','#ffd23f','#a55cc8','#f58fae','#19a79a','#f2a62c'];
-export const flag=(x,z,h=4.2)=>{const g=Gp(X.live,[x,X.ground(x,z),z]);Cy(.05,.07,h,'#e9dcc0',[0,h/2,0],null,g,10);['#ffffff','#1f9a5c','#e0291f'].forEach((c,i)=>B(1.5,.3,.05,'~'+c,[.8,h-.2-i*.3,0],null,g));bake(g);return g};
+export const flag=(x,z,h=4.2)=>{const g=Gp(X.live,[x,X.ground(x,z),z]);Cy(.05,.07,h,'#e9dcc0',[0,h/2,0],null,g,10);El(.13,.13,.13,'@#d6a546',[0,h+.08,0],null,g,12);for(let i=0;i<8;i++)El(.15,.11,.15,['#cdbcf2','#e3d7fa','#b7a6e4'][i%3],[Math.cos(i*.785)*.26,.06,Math.sin(i*.785)*.26],null,g,8);for(let i=0;i<5;i++)El(.05,.05,.05,['#f0523d','#ffd23f','#ffffff'][i%3],[Math.cos(i*1.3+.4)*.24,.18,Math.sin(i*1.3+.4)*.24],null,g,7);rope(g,[[.07,h-.1,.05],[.12,h*.6,.09],[.08,.9,.06]],.013,'#fff3dc');sew(g,[[.1,h-.1,.032],[1.5,h-.1,.032]],{r:.011,len:.07,gap:.06,c:'=#d8d0c0'});sew(g,[[.1,h-.9,.032],[1.5,h-.9,.032]],{r:.011,len:.07,gap:.06});['#ffffff','#1f9a5c','#e0291f'].forEach((c,i)=>B(1.5,.3,.05,'~'+c,[.8,h-.2-i*.3,0],null,g));bake(g);return g};
 export const big=(kd,x,z,s,ry=0,c)=>{const g=model(kd,c);g.position.set(x,X.ground(x,z),z);g.scale.setScalar(s);g.rotation.y=ry;X.live.add(g);return g};
 export const SOL=[['dog','helmet'],['bunny','helmet'],['cat','beret'],['mouse','cap'],['duck','helmet']];
 const RO=['#f0523d','#19a79a','#f58fae','#2f55e0','#f2a62c'];export const hs=(L,wl)=>L.forEach(([x,z,ry,w=2.6],i)=>house(x,z,{c:RO[i%5],ry,w,h:w*.62,wall:wl||'#ffe6e0'}));
