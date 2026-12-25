@@ -1,0 +1,32 @@
+// Rules of the Bulgarian table, without drawing. Numbers are a game; the plan for defence spending is real.
+import {PRJ,EVT,SITES,YR} from './data.js';
+import {OBL} from './geo_bg.js';
+export const AX=[['stab','Стабилност','#8a6fb4','Политическо измерение: хората вярват на държавата.'],['prot','Защитимост','#7f9b57','Отбранително измерение: можем да се защитим.'],['eff','Ефективност','#d9a13a','Икономическо измерение: работи се и парите стигат.'],['coh','Кохезия','#c9657a','Социално измерение: никой не е изоставен.']];
+export const TURNS=8,LOW=20;
+export const when=t=>({y:2027+Math.floor(t/2),h:t%2});
+export const plan=y=>(YR.find(r=>r[0]==y)||YR[YR.length-1])[1];
+export const LINES=[['def','Отбрана','#7f9b57','Стъпка: 0,29% от БВП'],['soc','Здраве, пенсии и грижа','#c9657a','Повече кохезия'],['edu','Образование и наука','#4f86a8','Кохезия и ефективност'],['inf','Пътища и икономика','#d9a13a','Повече ефективност'],['res','По-малък дефицит','#8a6fb4','Всяка точка сваля 0,3%']];
+export const share=n=>+(1.5+.29*n).toFixed(2);
+export const fresh=pm=>({v:1,pm,t:0,cap:3,mon:7,m:{stab:42,prot:39,eff:41,coh:40},ally:55,def:3.4,gap:20.5,dsp:2.37,done:{},run:[],lvl:{'22':3,'16':2,'03':2,'02':2,'24':2,'18':1,'23':2,'04':1,'07':1,'01':1},ev:[],phase:0,ok:0,n:0,hint:3,seen:0});
+const cl=v=>Math.max(0,Math.min(100,v));
+export const add=(S,fx,k=1)=>{for(const a in fx){const v=fx[a],q=v>0?v*k:v;if(a in S.m)S.m[a]=cl(S.m[a]+q*(v>0?Math.max(.4,1.28-S.m[a]/140):1));else if(a=='ally')S.ally=cl(S.ally+q);else if(a=='mon')S.mon+=v;else if(a=='def')S.def=Math.max(0,+(S.def+(v<0?v*k:v)).toFixed(2));else if(a=='gap')S.gap=Math.max(4,+(S.gap+v*k).toFixed(1));else if(a=='cap')S.lead=1;else if(a=='cut')S.cut=1}};
+export const PB=Object.fromEntries(PRJ.map(p=>[p.id,p]));export const EB=Object.fromEntries(EVT.map(e=>[e.id,e]));
+export const cost=(S,p)=>Math.max(1,p.c-(S.cut&&p.c>1?1:0));
+export const income=S=>3+Math.floor(S.m.eff/15)+(S.def>3?-1:0);
+export const maxCap=S=>3+(S.lead?1:0);
+export const can=(S,p)=>S.done[p.id]?'done':S.run.some(r=>r.id==p.id)?'run':S.cap<1?'cap':S.mon<cost(S,p)?'mon':null;
+export const start=(S,p,o,right)=>{S.mon-=cost(S,p);S.cap--;S.run.push({id:p.id,left:p.h,k:right?1:.4,o})};
+const minL=S=>Math.min(...OBL.map(o=>S.lvl[o.id]||0));
+export const finish=(S,r)=>{const p=PB[r.id];S.done[p.id]={k:r.k,o:r.o};add(S,p.fx,r.k);const poor=(S.lvl[r.o]||0)<=minL(S);S.lvl[r.o]=(S.lvl[r.o]||0)+1;if(p.at=='any'&&poor){add(S,{coh:2});return true}return false};
+export const shields=(S,e)=>Object.keys(S.done).filter(i=>PB[i]&&PB[i].tg.some(t=>e.tg.includes(t)||t=='all'));
+export const nextEv=(S,r=Math.random)=>{if(S.t==6&&!S.ev.includes('threat'))return'threat';let L=EVT.filter(e=>!S.ev.includes(e.id)&&e.id!='threat'&&(e.id!='edp'||S.def>3));if(S.def>3.6&&!S.ev.includes('edp')&&S.t>1)return'edp';if(S.t<2)L=L.filter(e=>e.pw<=10&&e.id!='kfor');return L[Math.floor(r()*L.length)].id};
+export const hitAx=e=>e.tg.some(t=>['mil','sea','air'].includes(t))?['prot','stab']:e.tg.some(t=>['energy','econ','climate'].includes(t))?['eff','coh']:e.tg.some(t=>['crime','corr','elect','cyber'].includes(t))?['stab','eff']:['coh','stab'];
+export const blow=(S,e,right,c)=>{const n=shields(S,e).reduce((a,i)=>a+(S.done[i]?.k||1),0),d=Math.max(0,e.pw+S.t*.6-n*3.4-(right?3:0)-(S.ally-50)*.05),h={};hitAx(e).forEach((a,i)=>h[a]=-Math.round(d*(i?.35:.6)));add(S,h);add(S,c.fx);return{d:Math.round(d),h}};
+export const budget=(S,b,y)=>{S.dsp=share(b.def);const P=plan(y),ok=S.dsp>=P;add(S,{prot:(b.def-3)*1.6,coh:(b.soc-2)*1.6+(b.edu-1)*.8,eff:(b.inf-2)*1.6+(b.edu-1)*.9,ally:ok?4:-9});S.def=Math.max(0,+(S.def+.7-b.res*.3).toFixed(2));return ok};
+export const tick=S=>{const fin=[];S.mon+=income(S);S.run.forEach(r=>r.left--);for(const r of S.run.filter(r=>r.left<=0))fin.push([r,finish(S,r)]);S.run=S.run.filter(r=>r.left>0);for(const a in S.m)S.m[a]=cl(S.m[a]-.5-S.m[a]/45);const v=Object.values(S.m),w=[];for(const a in S.m)if(S.m[a]<LOW){w.push(a);for(const b in S.m)if(b!=a)S.m[b]=cl(S.m[b]-1)}if(S.def>3)S.m.stab=cl(S.m.stab-1.5);S.t++;S.cap=maxCap(S);return{fin,w}};
+export const index=S=>{const v=Object.values(S.m);return Math.round(.55*Math.min(...v)+.45*v.reduce((a,b)=>a+b,0)/4)};
+// Bulgarian marks from 2 to 6
+export const mark=p=>p<.5?2:Math.min(6,+(3+(p-.5)/.5*3).toFixed(2));
+export const markT=m=>m>=5.5?'Отличен':m>=4.5?'Много добър':m>=3.5?'Добър':m>=3?'Среден':'Слаб';
+export const RK=[[0,'Държава на ръба','Долният праг е близо. Следващия път започни от най-слабото измерение.'],[38,'Държава, която се държи','Стои, но всяка буря я клати.'],[50,'Стабилна България','Хората спят спокойно. Още малко баланс.'],[62,'Ефективна България','Парите, хората и съюзите работят заедно.'],[74,'Най-ефективната България','Нито едно измерение не е за сметка на другите. Такава държава другите идват да учат.']];
+export const rankOf=n=>RK.filter(r=>n>=r[0]).pop();

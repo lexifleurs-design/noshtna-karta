@@ -21,7 +21,7 @@ export const sayStill=(w,...ls)=>ls.reduce((p,t)=>p.then(()=>line(w,t,{still:1})
 export const tell=(w,t)=>{if(X.dlg)return;const c=R.cast[w];if(c)c.talk=2.2;ui.line(w,R.names[w]||'',t,true)};
 export const cutTo=async f=>{ui.fade(true);await sleep(.45);f();await sleep(.12);ui.fade(false)};
 // ---------- praise and mistakes
-export const good=(at,w)=>{S.ok();if(at)burst((at.isVector3?at:at.p||at.getWorldPosition(V(0,0,0))).clone().add(V(0,.6,0)),'#ffd98a',18);const c=R.cast[w||R.m.who]||Object.values(R.cast)[0];c&&c.jump();if(Math.random()<.28)ui.flash(pickOne(R.U.good))};
+export const good=(at,w)=>{S.ok();if(at)burst((at.isVector3?at:at.p||at.getWorldPosition(V(0,0,0))).clone().add(V(0,.6,0)),'#ffd98a',18);const c=R.cast[w||R.m.who]||Object.values(R.cast)[0];c&&c.jump();if(!R.co&&Math.random()<.28)ui.flash(pickOne(R.U.good))};
 export const miss=(why,w)=>{R.mist++;S.bad();X.shake=.5;w=w||R.m.who;if(!R.cast[w])w=Object.keys(R.cast)[0];why&&tell(w,pickOne(R.U.bad)+' '+why)};
 // ---------- doing things
 export const press=(at,prompt,o={})=>new Promise(r=>{const u=use(at,prompt,()=>{unuse(u);R.sol=null;if(X.goal==at)X.goal=null;r(u)},o);if(o.goal!==false)X.goal=at;R.sol=()=>({use:u})});
@@ -47,7 +47,7 @@ export function stitches(a,b,c='*#ffcf7a',par=X.live){const n=Math.max(2,Math.ro
 // ---------- the tester plays by itself with real walking
 export async function autoMove(G,{walk=true}={}){const K=X.K;if(![P.p.x,P.p.y,P.p.z,P.yaw,P.pitch].every(isFinite))console.error('NAN '+R.m.id+' step '+R.i+' '+document.querySelector('#hud p').textContent);if(X.dlg){X.dlg();await G.step(1,.04);return'dlg'}let s=R.sol&&R.sol();if(s&&!s.do&&!s.go&&!s.use&&!s.take&&!s.put&&!s.drop)s=null;if(!s){await G.step(6,.05);return'idle'}
  if(s.do){s.do();await G.step(4,.04);return'do'}if(s.drop){X.dropItem?.();await G.step(4,.04);return'drop'}
- const o=s.use?s.use.at:s.take?s.take.g:s.put?s.put.p:null;const at=()=>s.go?V(s.go[0],0,s.go[1]):o.isVector3?o:o.isObject3D?o.getWorldPosition(V(0,0,0)):o.p;const r=s.go?(s.r||1.6):s.use?Math.min(1.7,(s.use.r||2.5)*.75):s.take?1.5:s.put.r>3?s.put.r*.7:Math.min(1.9,s.put.r+.4);
+ const o=s.use?s.use.at:s.take?s.take.g:s.put?s.put.p:null;const at=()=>s.go?V(s.go[0],0,s.go[1]):o.isVector3?o:o.isObject3D?o.getWorldPosition(V(0,0,0)):o.p;const r=s.go?(s.r||1.6):s.use?s.use.r>5?5.6:Math.min(1.7,(s.use.r||2.5)*.75):s.take?1.5:s.put.r>3?s.put.r*.7:Math.min(1.9,s.put.r+.4);
  let t=0,st=0,side=1,lx=P.p.x,lz=P.p.z;const far=()=>{const a=at();return Math.hypot(a.x-P.p.x,a.z-P.p.z)};K.ShiftLeft=1;
  while(far()>r&&t<900){const a=at();look(a.x,a.z);if(X.dlg)break;X.bot=st>0?[side,-.25]:[0,-1];if(st>0)st--;await G.step(1,.04);t++;if(t%14==0){if(Math.hypot(P.p.x-lx,P.p.z-lz)<.5){st=12;side=Math.random()<.5?-1:1;if(Math.random()<.4)K.Space=1}lx=P.p.x;lz=P.p.z}if(!walk&&t>3){const a=at();P.p.set(a.x+1,Math.max(0,X.ground(a.x+1,a.z))+.5,a.z);break}}
  X.bot=null;K.ShiftLeft=0;if(t>=900){console.error('STUCK '+R.m.id+' step '+R.i+' at '+[P.p.x.toFixed(1),P.p.z.toFixed(1)]+' to '+[at().x.toFixed(1),at().z.toFixed(1)]+' '+(s.use?(typeof s.use.prompt=='string'?s.use.prompt:'fn'):s.take?s.take.name:s.put?'put '+s.put.label:'go'));const a=at();P.p.set(a.x,X.ground(a.x,a.z)+.6,a.z+1.2)}

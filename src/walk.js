@@ -125,7 +125,7 @@ export const fwd=()=>V(-Math.sin(P.yaw)*Math.cos(P.pitch),Math.sin(P.pitch),-Mat
 // ---------- things you can use, hold, pick up and put down
 X.uses=[];X.items=[];X.spots=[];
 const posOf=o=>o.p||(o.isObject3D?o.getWorldPosition(V(0,0,0)):o.g?o.g.position:o);
-export function use(at,prompt,f,o={}){const u={at,prompt,f,r:2.5,h:.9,on:true,k:0,...o};X.uses.push(u);return u}
+export function use(at,prompt,f,o={}){const u={at,prompt,f,r:2.5,h:.9,on:true,k:0,...o};if(u.hold)u.hold=u.hold>3?1.5:Math.min(u.hold,.7);X.uses.push(u);return u}
 export const unuse=u=>{X.uses=X.uses.filter(q=>q!=u);if(X.foc==u)X.foc=null};
 // the nearest open place, so that nothing starts inside a trunk, a rock or a wall
 export function openAt(x,z,m=.42){const bad=(a,b)=>X.ground(a,b)<.02||X.cols.some(c=>!c.off&&c.y1>X.ground(a,b)+.3&&(c.k?inBox(c,a,b,m)[2]:Math.hypot(a-c.x,b-c.z)<c.r+m));if(X.ground(x,z)<-1||!bad(x,z))return[x,z];for(const r of[.5,.8,1.1,1.5,2])for(let i=0;i<12;i++){const a=x+Math.cos(i*.5236)*r,b=z+Math.sin(i*.5236)*r;if(!bad(a,b))return[a,b]}return[x,z]}
