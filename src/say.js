@@ -33,6 +33,6 @@ const read=t=>t.replace(/<[^>]+>/g,' ').replace(/[*„“”«»"]/g,'').replace
  .replace(/\. +\./g,'.').replace(/\s+([,.!?:;…])/g,'$1').replace(/([,:;])[,]+/g,'$1').replace(/,([.!?:;…])/g,'$1').replace(/^[,\s]+/,'').replace(/\s+/g,' ').trim();
 export const spoken=t=>read(t).replace(/¦/g,' ');
 // one recording for every sentence; a colon ends one too, because terms and their meanings are said in different places
-export const parts=t=>read(t).split(/¦|(?<=[.!?…])\s+(?=[А-ЯA-Z])|(?<=:)\s+/).map(s=>s.trim()).filter(s=>/[а-я]/i.test(s)).map(s=>/[.!?…:]$/.test(s)?s:s.replace(/[,;]$/,'')+'.');
+export const parts=t=>read(t).split(/¦|(?<=^(?:Точно така\.|Да[.!]|Вярно\.|Добро решение\.))\s+|(?<=[.!?…])\s+(?=[А-ЯA-Z])|(?<=:)\s+/).map(s=>s.trim()).filter(s=>/[а-я]/i.test(s)).map(s=>/[.!?…:]$/.test(s)?s:s.replace(/[,;]$/,'')+'.');
 // the name of a recording
 export const key=s=>{let a=2166136261,b=5381;for(const c of s.toLowerCase()){const x=c.codePointAt(0);a=Math.imul(a^x,16777619)>>>0;b=(Math.imul(b,33)+x)>>>0}return a.toString(36)+b.toString(36).slice(-4)};

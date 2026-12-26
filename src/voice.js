@@ -1,29 +1,30 @@
-// The characters speak Bulgarian. A Bulgarian voice of the computer is used when there is one; otherwise the game brings its own:
-// eSpeak NG (GPL-3.0, see src/tts/COPYING), tuned to each animal. Everything runs on the player's computer.
-import{ctx,voiceBus,musicVol}from'./audio.js';
-import ES from'./tts/espeak.mjs';import gz from'./tts/bg.gz';
-let list=[],lang='bg',on=false,cb=null,eng=null,st=0,pr=null,tok=0,Q=[],end=0,busy=0,an=null,buf=null,held=null,last=null;
+// The narrator and the characters speak Bulgarian with a recorded natural voice: one recording for every sentence (list: tools/lines.mjs).
+// The recordings are kept online in packs and fetched sentence by sentence. Without internet, a natural Bulgarian voice of the computer is used if there is one; otherwise there is only text.
+import{ctx,voiceBus,musicVol,audioStart}from'./audio.js';import{parts,spoken,key}from'./say.js';import{PACKS}from'./packs.js';
+let list=[],on=false,cb=null,ready=0,ask=null,tok=0,Q=[],end=0,busy=0,an=null,buf=null,pend=null,last=null,low=0,stopped=0;const IX=new Map(),CL=new Map();
 const syn=()=>{try{return window.speechSynthesis||null}catch(e){return null}};
-const good=v=>/natural|online|google|premium|enhanced/i.test(v.name)?1:0,male=v=>/borislav|ivan|male|guy|david|mark|george|ryan/i.test(v.name)&&!/female/i.test(v.name);
-const pick=who=>{const L=list.filter(v=>(v.lang||'').toLowerCase().startsWith(lang)).sort((a,b)=>good(b)-good(a));if(!L.length)return null;const g=L.filter(v=>good(v)==good(L[0])),m=who=='badger'||who=='mole';return g.find(v=>male(v)==m)||g[0]};
-const load=()=>{try{list=syn()?.getVoices()||[]}catch(e){list=[]}cb&&cb(has(),on)};
-const sys=()=>list.some(v=>(v.lang||'').toLowerCase().startsWith(lang));
-export const has=()=>sys()||st>=0;
-// voice, speed of the tape, words a minute, pitch, melody
-const CH={owl:['Annie',1.02,150,50,62],badger:['Andy',.86,148,40,48],lamb:['Annie',1.26,152,58,70],mole:['Andy',1.04,138,46,55],dog:['Andy',1.12,155,52,60],cat:['Annie',1.12,155,46,60],bunny:['Annie',1.34,158,60,70],duck:['Andy',1.28,160,58,66],mouse:['Annie',1.4,160,62,70],sheep:['Andy',.95,140,50,55]};
-const SAY=[[/Г-(\d+)/g,'Ге $1'],[/\bF-16\b/g,'еф шестнайсет'],[/г-н\s/g,'господин '],[/т\.\s?е\./g,'тоест'],[/(\d)\s?ч\./g,'$1 часа'],[/доц\./g,'доцент'],[/проф\./g,'професор'],[/полк\./g,'полковник'],[/млрд\./g,'милиарда'],[/ал\.\s/g,'алинея '],[/\//g,' '],[/[„“«»"*]/g,''],[/→/g,', '],[/[–—]/g,', '],[/<[^>]+>/g,' ']];
-export const spoken=t=>SAY.reduce((s,[a,b])=>s.replace(a,b),t).replace(/\s+/g,' ').trim();
-const parts=t=>{const L=[];for(const s of t.split(/(?<=[.!?…:;])\s+(?=[А-ЯA-Zа-я0-9])/)){if(L.length&&(L[L.length-1].length<22||s.length<14))L[L.length-1]+=' '+s;else L.push(s)}return L};
-// the engine wakes up with the first click
-export function wake(){if(pr||sys())return pr;return pr=(async()=>{try{if(typeof DecompressionStream=='undefined')throw 0;const d=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const m=await ES({getPreloadedPackage:()=>d,print(){},printErr(){}});const w=new m.eSpeakNGWorker();w.set_voice('bg');eng=w;st=1}catch(e){st=-1;cb&&cb(has(),on)}})()}
-export function synth(text,who){const[v,k,r,p,g]=CH[who]||CH.dog;if(!eng)return null;eng.set_voice('bg+'+v);eng.set_rate(Math.round(r/k));eng.set_pitch(p);eng.set_range(g);const C=[];let n=0;eng.synthesize(text,a=>{if(a&&a.byteLength!==0){const q=new Int16Array(a.slice?a.slice(0):a);C.push(q);n+=q.length}return false});const o=new Float32Array(n);let i=0;for(const c of C){for(let j=0;j<c.length;j++)o[i++]=c[j]/32768}return[o,Math.round(22050*k)]}
-function chain(A,radio){const i=A.createGain(),h=A.createBiquadFilter(),l=A.createBiquadFilter();l.type='lowshelf';l.frequency.value=260;l.gain.value=3;h.type='lowpass';h.frequency.value=5200;h.Q.value=.4;if(radio){l.type='highpass';l.frequency.value=420;h.frequency.value=2600;h.Q.value=1.2}if(!an||an.context!=A){an=A.createAnalyser();an.fftSize=512;buf=new Float32Array(512);an.connect(voiceBus())}i.connect(l);l.connect(h);h.connect(an);return i}
+const nat=()=>list.filter(v=>(v.lang||'').toLowerCase().startsWith('bg')&&/natural|online|google|premium|enhanced|daria/i.test(v.name));
+const load=()=>{try{list=syn()?.getVoices()||[]}catch(e){list=[]}tell()},tell=()=>cb&&cb(has(),on);
+export const has=()=>ready>=0||nat().length>0;
+const part=async(u,a,b)=>{const r=await fetch(u,{headers:{Range:`bytes=${a}-${b-1}`}});if(!r.ok)throw 0;const d=await r.arrayBuffer();return r.status==206?d:d.slice(a,b)};
+// the contents of the packs: sentence, place, length
+export function wake(){return ask||(ask=(async()=>{let n=0;for(const[u,a,b]of PACKS){try{const t=new TextDecoder().decode(await part(u,a,b));let o=0;for(const q of t.split(',')){const[k,l]=q.split(':');IX.set(k,[u,o,o+=+l]);n++}}catch(e){}}ready=n?1:-1;tell()})())}
+const clip=k=>{let c=CL.get(k);if(c){CL.delete(k);CL.set(k,c);return c}const i=IX.get(k);if(!i)return null;c=part(...i).then(d=>ctx().decodeAudioData(d));c.catch(()=>CL.delete(k));CL.set(k,c);if(CL.size>140)CL.delete(CL.keys().next().value);return c};
+// how each animal sounds: one voice, a little higher or lower
+const CH={owl:1.03,badger:.93,lamb:1.13,mole:.97,dog:1,cat:1.09,bunny:1.16,duck:1.07,mouse:1.18,sheep:.95};
+function chain(A,radio){const i=A.createGain(),h=A.createBiquadFilter(),l=A.createBiquadFilter();l.type='highpass';l.frequency.value=radio?300:75;h.type='lowpass';h.frequency.value=radio?3900:9500;h.Q.value=.5;if(!an||an.context!=A){an=A.createAnalyser();an.fftSize=512;buf=new Float32Array(512);an.connect(voiceBus())}i.connect(l);l.connect(h);h.connect(an);return i}
 const quiet=()=>{for(const s of Q)try{s.stop()}catch(e){}Q=[];busy=0;end=0};
-function own(who,text,o){const A=ctx();if(!A||A.state!='running')return;const id=++tok;quiet();busy=1;musicVol(.4);const go=async()=>{if(!eng){await wake();if(id!=tok||!eng){if(id==tok)busy=0;return}}const L=parts(spoken(text)),c=chain(A,o.radio);end=A.currentTime+.04;for(const s of L){await new Promise(r=>setTimeout(r,8));if(id!=tok)return;let q;try{q=synth(s,who)}catch(e){break}if(!q||!q[0].length)continue;const b=A.createBuffer(1,q[0].length,q[1]);b.copyToChannel(q[0],0);const n=A.createBufferSource();n.buffer=b;n.connect(c);const t=Math.max(end,A.currentTime+.02);n.start(t);end=t+b.duration+.06;Q.push(n)}if(id==tok)busy=0};go()}
-export const voice={init(f,start){cb=f;on=!!start;load();try{syn()?.addEventListener?.('voiceschanged',load)}catch(e){}},lang(l){lang=l;cb&&cb(has(),on)},toggle(){on=!on;if(!on)voice.stop();cb&&cb(has(),on);return on},active:()=>on&&has(),can:()=>has(),force(v){if(on!=v)voice.toggle()},
- talking(){const A=ctx();if(busy||A&&A.currentTime<end)return true;try{return sys()&&!!syn()?.speaking}catch(e){return false}},
- // how open the mouth is, 0 to 1
- level(){const A=ctx();if(!A||!an||A.currentTime>=end)return sys()&&voice.talking()?.4+.4*Math.abs(Math.sin(performance.now()/70)):0;an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.min(1,Math.sqrt(s/512)*5)},
- say(who,text,o={}){if(!on||!text)return;last=[who,text,o];const s=syn(),v=pick(who);if(!s||!v)return own(who,text,o);try{s.cancel();const u=new SpeechSynthesisUtterance(spoken(text));u.voice=v;u.lang=v.lang;u.pitch={owl:1.05,badger:.72,lamb:1.45,mole:.88}[who]||1.2;u.rate=1.04;s.speak(u)}catch(e){}},
- pause(p){if(p){held=voice.talking()?last:null;voice.stop()}else if(held){const h=held;held=null;voice.say(...h)}},
- stop(){tok++;quiet();try{syn()?.cancel()}catch(e){}if(ctx())musicVol(1)}};
+async function own(who,P,o){const A=ctx(),id=tok;busy=1;low=1;musicVol(.35);try{if(A.state!='running'&&!stopped)await A.resume();if(!ready)await wake();if(id!=tok)return;const C=P.map(s=>[clip(key(s)),s]),r=CH[who]||1;if(!C.some(c=>c[0])){busy=0;if(typeof window.VMISS=='object')window.VMISS.push(...P);return say2(who,P.join(' '))}const c=chain(A,o.radio);end=A.currentTime+.03;for(const[q,s]of C){if(!q){window.VMISS?.push(s);continue}let b;try{b=await q}catch(e){continue}if(id!=tok)return;const n=A.createBufferSource();n.buffer=b;n.playbackRate.value=r;n.connect(c);const t=Math.max(end,A.currentTime+.02);n.start(t);end=t+b.duration/r+(s.endsWith(':')?.1:.24);Q.push(n)}}catch(e){}if(id==tok)busy=0}
+function say2(who,t){const v=nat()[0],s=syn();if(!v||!s)return;try{s.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang;u.pitch=CH[who]||1;s.speak(u)}catch(e){}}
+const sysOn=()=>{try{return nat().length>0&&!!syn()?.speaking}catch(e){return false}};
+export const voice={init(f,start){cb=f;on=!!start;if(!PACKS.length)ready=-1;load();try{syn()?.addEventListener?.('voiceschanged',load)}catch(e){}if(on&&PACKS.length)wake()},lang(){tell()},toggle(){on=!on;if(!on)voice.stop();else if(PACKS.length)wake();tell();return on},active:()=>on&&has(),can:()=>has(),force(v){if(on!=v)voice.toggle()},
+ talking(){const A=ctx();return!!(busy||A&&A.currentTime<end||sysOn())},
+ // how open the mouth is, 0 to 1; also starts the line that waits and brings the music back
+ level(){const A=ctx(),t=voice.talking();if(!t){if(pend){const p=pend;pend=null;voice.say(...p)}else if(low&&A){low=0;musicVol(1)}return 0}if(!an||A.currentTime>=end)return sysOn()?.4+.4*Math.abs(Math.sin(performance.now()/70)):0;an.getFloatTimeDomainData(buf);let s=0;for(const v of buf)s+=v*v;return Math.min(1,Math.sqrt(s/512)*5)},
+ // wait: let the line before it finish first
+ say(who,text,o={}){if(!on||!text)return;window.VLOG?.push(text);if(o.wait&&voice.talking()){pend=[who,text,{...o,wait:0}];return}pend=null;tok++;quiet();try{syn()?.cancel()}catch(e){}if(!ctx())audioStart();const P=parts(text);if(!ctx()||!P.length)return;if(ready<0)return say2(who,P.join(' '));own(who,P,o)},
+ // bring the recordings that will be needed soon
+ async prep(T){if(!on||!PACKS.length)return;await wake();if(!ctx())return;for(const t of T)for(const p of parts(t)){const c=clip(key(p));if(c)try{await c}catch(e){}}},
+ pause(p){stopped=p;const A=ctx();if(!A)return;p?A.suspend():A.resume();try{p?syn()?.pause():syn()?.resume()}catch(e){}},
+ stop(){tok++;pend=null;quiet();if(stopped)voice.pause(false);try{syn()?.cancel()}catch(e){}}};
+export{spoken};

@@ -6,7 +6,7 @@ import {ui} from './ui.js';
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 export {THREE,V,W,F,damp,lerp,S,ui,craft,craftify,CT,fur,felt,mat,mesh,ell,textTex,tint,noise,fbm,sst,h2};
 export const X={on:false,t:0,q:1};export const TAU=Math.PI*2;
-export const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pickOne=a=>a[Math.random()*a.length|0],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},ease=t=>t*t*(3-2*t),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),back=t=>1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2);
+export const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a),pickOne=a=>a[Math.random()*a.length|0],shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},derange=a=>{if(a.length<2)return[...a];let b;for(let i=0;i<300;i++){b=shuffle(a);if(b.every((x,j)=>x!==a[j]))return b}return b},ease=t=>t*t*(3-2*t),clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),back=t=>1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2);
 const dA=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // ---------- materials
 export const clay=(c,o)=>craft('clay',c,o);export const knit=(c,o)=>craft('knit',c,o),paper=(c,o)=>craft('paper',c,o);const hs={h:0,s:0,l:0},kq=new THREE.Color();
