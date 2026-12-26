@@ -1,10 +1,11 @@
 // All sounds are made here from the materials of the world: felt, clay, wood, paper, water and a small kalimba. No beeps.
-let A=null,mg,sg,vg,rv,on=true,pn=0,str=0;const N=[0,3,5,7,10],MV=.13,SV=.8,VV=1.5;const f=n=>146.83*Math.pow(2,n/12);
+import{band}from'./music.js';
+let A=null,mg,sg,vg,rv,on=true,pn=0,str=0;const N=[0,3,5,7,10],MV=.27,SV=.8,VV=1.5;const f=n=>146.83*Math.pow(2,n/12);
 export function audioStart(){if(A){if(A.state=='suspended')A.resume?.();return}try{A=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}
- const cp=A.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.18;cp.connect(A.destination);mg=A.createGain();mg.gain.value=MV;sg=A.createGain();sg.gain.value=SV;const d=A.createDelay(1);d.delayTime.value=.38;const fb=A.createGain();fb.gain.value=.3;d.connect(fb);fb.connect(d);mg.connect(cp);mg.connect(d);d.connect(cp);
+ const cp=A.createDynamicsCompressor();cp.threshold.value=-14;cp.ratio.value=4;cp.attack.value=.004;cp.release.value=.18;cp.connect(A.destination);mg=A.createGain();mg.gain.value=MV;sg=A.createGain();sg.gain.value=SV;mg.connect(cp);
  const soft=A.createBiquadFilter();soft.type='lowpass';soft.frequency.value=7600;soft.Q.value=.3;sg.connect(soft);soft.connect(cp);
  // a small room, so that nothing sounds glued to the ear
- rv=A.createConvolver();const L=A.sampleRate*.42|0,ir=A.createBuffer(2,L,A.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);let y=0;for(let i=0;i<L;i++){y+=((Math.random()*2-1)-y)*.35;q[i]=y*Math.pow(1-i/L,3.2)}}rv.buffer=ir;const rg=A.createGain();rg.gain.value=.16;soft.connect(rv);rv.connect(rg);rg.connect(cp);
+ rv=A.createConvolver();const L=A.sampleRate*.42|0,ir=A.createBuffer(2,L,A.sampleRate);for(let c=0;c<2;c++){const q=ir.getChannelData(c);let y=0;for(let i=0;i<L;i++){y+=((Math.random()*2-1)-y)*.35;q[i]=y*Math.pow(1-i/L,3.2)}}rv.buffer=ir;const rg=A.createGain();rg.gain.value=.16;soft.connect(rv);rv.connect(rg);rg.connect(cp);const ms=A.createGain();ms.gain.value=.5;mg.connect(ms);ms.connect(rv);
  vg=A.createGain();vg.gain.value=VV;vg.connect(cp);if(!on){mg.gain.value=sg.gain.value=vg.gain.value=0}music()}
 export const ctx=()=>A,voiceBus=()=>vg;
 // everything can come from a side: where the thing is on the screen
@@ -40,9 +41,9 @@ export const S={
  page(){const t=T();air(t,.2,{vol:.13,fr:1500,to:3200,q:.5,a:.07});paper(t+.1,.09,3,.03)},
  // while the text is being written and nobody speaks: a soft pat, not a beep
  voice(who,i){if(i%12)return;felt(T(),.09,{badger:.6,mole:.6,lamb:1.5}[who]||1)}};
-let nx=0,k=0;function music(){nx=A.currentTime+.2;setInterval(()=>{if(A.state!='running')return;while(nx<A.currentTime+.6){const bar=Math.floor(k/8)%4,root=[0,-4,-2,-5][bar],b=k%8;
- if(b==0){for(const n of[root,root+7,root+12+(bar==0||bar==3?3:4)])tone(f(n),nx,3.6,{type:'sine',vol:.28,a:.9,dest:mg});tone(f(root-12),nx,3.2,{type:'triangle',vol:.35,a:.05,dest:mg})}
- if([0,3,5,6].includes(b)&&Math.random()<.72)tone(f(24+N[Math.random()*5|0]),nx+Math.random()*.02,1.6,{type:'sine',vol:.3,dest:mg});nx+=.46;k++}},150)}
+// the band plays the tune of the place where the player is
+let bd=null,want=[null,1],mOn=true;function music(){bd=band(A,mg);bd.set(...want);bd.off(!mOn);setInterval(bd.pump,120)}
+export const tune=(k,m=1)=>{if(want[0]===k&&want[1]===m)return;want=[k,m];bd?.set(k,m)},musicOn=v=>{if(v!==undefined){mOn=v;bd?.off(!v)}return mOn},bandNow=()=>bd&&[bd.now(),...bd.at()];
 Object.assign(S,{hop(){const t=T();felt(t,.2);tone(210,t,.13,{vol:.09,to:360,a:.02})},land(){clay(T(),.26,.75);felt(T(),.16,.7)},step(r){felt(T(),r?.13:.085,.45+Math.random()*.3)},
  splash(v=1){const t=T();air(t,.4,{vol:.26*v,fr:1500,to:380,q:.4,a:.02});for(let i=0;i<4;i++)drop(t+.05+i*.06,.07*v)},thud(v=1){clay(T(),.38*v,.7);felt(T(),.2*v,.6)},
  boing(){const t=T();hum(170,t,.16,.2,1.7);hum(290,t+.13,.2,.13,.62)},poof(){const t=T();air(t,.3,{vol:.3,fr:900,to:240,ty:'lowpass',a:.02});felt(t,.3,.8)},

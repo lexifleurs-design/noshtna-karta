@@ -70,3 +70,4 @@ kbd{font:400 calc(var(--u)*17) Philosopher,Georgia,serif;color:#e2b86a;margin-le
 #stat:has(.axs){background:linear-gradient(270deg,#23256bd9,#23256bb0);border-radius:calc(var(--u)*20);padding:calc(var(--u)*16) calc(var(--u)*20) calc(var(--u)*14);box-shadow:inset 0 0 0 calc(var(--u)*2) #ffd23f88}#stat small{font-size:calc(var(--u)*23);opacity:.9}
 .nm{font:700 calc(var(--u)*44) Philosopher,Georgia,serif;text-align:center;width:80%;margin-top:calc(var(--u)*22);padding:calc(var(--u)*12);border-radius:calc(var(--u)*14);border:calc(var(--u)*3) solid #ffb3b0;background:#fffaf0;color:#1d1b45;user-select:text;-webkit-user-select:text}.nm:focus{outline:calc(var(--u)*4) solid #ffc21f}
 #line.cat b{background:#6a4f94}#line.dog b{background:#3f5a86}#line.mouse b{background:#a8622a}#line.duck b{background:#3f7f78}
+#top button[hidden]{display:none}
