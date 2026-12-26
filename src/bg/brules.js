@@ -29,7 +29,7 @@ export const UN=[
 export const unlock=S=>{const N=[];for(const u of UN)if(!S.un[u[0]]){const[a,b]=u[4](S);if(a>=b){S.un[u[0]]=S.t+1;S.mon+=30;N.push(u)}}return N};
 // ---------- the steps of the country
 export const STEP=[[0,'На ръба'],[30,'Стъпва на крака'],[42,'Държи се'],[54,'Расте'],[66,'Силна'],[78,'Водеща']];
-export const step=S=>{const i=index(S);let n=0;STEP.forEach((s,j)=>{if(i>=s[0])n=j});return n};
+export const step=S=>{const i=index(S);let n=0;STEP.forEach((s,j)=>{if(i>=s[0])n=j});return S.st>n&&i>=STEP[S.st][0]-3?S.st:n};
 // ---------- money
 export const cost=(S,p)=>Math.round(Math.max(1,p.c-(S.cut&&p.c>1?1:0))*U);
 export const price=(S,o)=>Math.round((o.p||0)*(S.un.dig?1:1.25)/5)*5;

@@ -77,3 +77,4 @@
 #bg .hst>div{display:flex;align-items:flex-end;gap:calc(var(--u)*5);height:calc(var(--u)*100);margin:calc(var(--u)*6) 0 calc(var(--u)*8)}#bg .hst i{flex:1;max-width:calc(var(--u)*40);background:var(--c);border-radius:calc(var(--u)*6) calc(var(--u)*6) 0 0}
 
 .fi .rv{max-height:calc(var(--u)*170)!important}
+#bg .rs .kst i{transform:none!important;animation:none!important;border:0;box-shadow:none}
