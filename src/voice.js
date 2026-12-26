@@ -1,4 +1,4 @@
-// The films are read by four recorded voices, one for each teacher. Everything else is read by a natural Bulgarian voice of the computer
+// The films are read by recorded voices: Vlad reads the first 33 (and all of the mole's), the rest still have one voice for each teacher. Everything else is read by a natural Bulgarian voice of the computer
 // when there is one (Microsoft Edge brings Kalina and Borislav); otherwise by the older recordings, one for every sentence (tools/lines.mjs).
 // The recordings are online and are fetched line by line. Without them there is only text.
 import{ctx,voiceBus,musicVol,audioStart}from'./audio.js';import{parts,spoken,key}from'./say.js';import{PACKS}from'./packs.js';
