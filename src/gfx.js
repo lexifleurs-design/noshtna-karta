@@ -36,7 +36,13 @@ const fin=fs(`${IGN}${FX}uniform sampler2D tC,tB;uniform float bs,vg,sa,gm;void 
 #include <colorspace_fragment>
 gl_FragColor.rgb+=(ign(gl_FragCoord.xy)-.5)/255.;}`,{tC:tx(),tB:tx(),bs:n1(.5),vg:n1(.16),sa:n1(1.16),gm:n1(.12)},{toneMapped:true});
 const rt=(w,h,o={})=>new THREE.WebGLRenderTarget(Math.max(1,w|0),Math.max(1,h|0),{type:HF,minFilter:LF,magFilter:LF,depthBuffer:false,...o});
-export function init(r){R=r;const g=r.getContext();ok=!!(g.getExtension('EXT_color_buffer_float')||g.getExtension('EXT_color_buffer_half_float'))}
+export function init(r){R=r;const g=r.getContext();ok=!!(g.getExtension('EXT_color_buffer_float')||g.getExtension('EXT_color_buffer_half_float'));
+ // some cards promise this kind of picture and cannot make it: try a tiny one first
+ if(ok)try{const t=rt(4,4,{depthBuffer:true,samples:Q.ms});t.depthTexture=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);r.setRenderTarget(t);r.clear();ok=g.checkFramebufferStatus(g.FRAMEBUFFER)==g.FRAMEBUFFER_COMPLETE;r.setRenderTarget(null);t.depthTexture.dispose();t.dispose()}catch(e){ok=false;r.setRenderTarget(null)}if(!ok)nodepth()}
+// without the full picture nothing hides the labels
+const nodepth=()=>{const t=new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);t.needsUpdate=true;D.value=t};
+// the simple picture, without effects, when the full one fails
+export const plain=()=>{if(!ok)return false;ok=false;nodepth();MU.rA.value=0;R.setRenderTarget(null);return true};
 let key='';const S=new THREE.Vector2();
 function size(){R.getDrawingBufferSize(S);const k=[S.x,S.y,Q.ms].join();if(k==key)return;key=k;for(const t of[A,B,...HV,...MIP])t&&(t.depthTexture?.dispose(),t.dispose());const w=S.x,h=S.y;A=rt(w,h,{depthBuffer:true,samples:Q.ms});A.depthTexture=new THREE.DepthTexture(w,h,THREE.UnsignedIntType);D.value=A.depthTexture;RS.value.set(w,h);B=rt(w,h);HV=[rt(w/2,h/2),rt(w/2,h/2)];MIP=[];for(let i=1;i<=6;i++)MIP.push(rt(w>>i,h>>i));MM.on=0}
 const put=(q,t)=>{R.setRenderTarget(t);q.render(R)};

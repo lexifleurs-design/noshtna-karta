@@ -10,6 +10,6 @@ const html=`<!DOCTYPE html><!-- three.js r170, Copyright 2010-2024 three.js auth
 <div id="mk"><svg viewBox="0 0 24 24"><path d="M12 2l8.5 18L12 15.5 3.5 20z"/></svg><b></b></div><div id="path"></div><div id="map"></div>
 <div id="top"><button id="bMap" hidden></button><button id="bFile" hidden></button><button id="bBook" hidden></button><button id="bBack" hidden></button><button id="bVoc" hidden></button><button id="bMus"></button><button id="bSnd"></button></div>
 <div id="ttl"><h1>Кота</h1><p>Научи отбраната на България и я управлявай</p><button class="go" id="start">Към картата</button></div>
-<div id="tap"></div><div id="sheet"></div><div id="book"></div><div id="res"></div><div id="fade"></div><div id="sm">Играта иска компютър и мишка. На телефон няма да е удобно.</div>
+<div id="tap"></div><div id="sheet"></div><div id="book"></div><div id="res"></div><div id="fade"></div><button id="sm" onclick="this.remove()">Играта е за компютър с мишка. На телефон завърти екрана настрани.<b>Разбрах</b></button>
 <div id="load"><b>Кота</b>Разгъваме картата<span class="bar"><i style="width:4%"></i></span></div><script>${js}</script></body></html>`;
 fs.writeFileSync('build/game.html',html);console.log((html.length/1e6).toFixed(2)+' MB');

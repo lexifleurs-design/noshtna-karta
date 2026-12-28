@@ -45,7 +45,9 @@ const LV=[{r:1,s:2048,p:1,g:1,ms:4,rf:.5,vs:14,mb:1,cc:1,pt:1},{r:1,s:1024,p:1,g
 // a first guess from the name of the graphics card, so a weak one does not start with a slideshow
 const guess=()=>{const n=gfx.info();return/SwiftShader|llvmpipe|Software|Basic Render/i.test(n)?5:/Intel|UHD|Iris|Vega \d\b|Radeon\(TM\) Graphics|Mali|Adreno|PowerVR/i.test(n)&&!/Arc/i.test(n)?2:0};
 // one finished picture of whatever is on
-const show=dt=>{if(BG.on||HUB.on)picM(dt);else if(X.on)picW(dt);else gfx.draw(W.scene,W.cam,{dt,sun:null})};const warmUp=(s,c)=>gfx.warm(s,c);
+const show0=dt=>{if(BG.on||HUB.on)picM(dt);else if(X.on)picW(dt);else gfx.draw(W.scene,W.cam,{dt,sun:null})};
+// a fault while drawing is written down once, and the game goes on with the simple picture
+let bad=0;const show=dt=>{try{show0(dt)}catch(e){if(man)throw e;if(bad++<2)console.warn('Кота, рисуване: '+(e&&e.message)+' '+(e&&e.stack||'').slice(0,300));gfx.plain()}};const warmUp=(s,c)=>gfx.warm(s,c);
 function applyQ(){const L=LV[lv],top=sv._q==1?Math.min(dpr(),2):Math.min(dpr(),1.75,Math.max(1,Math.sqrt(3.4e6/area())));W.q=Math.max(.7,top*L.r);X.q=lv>3?.7:.9;setPile(!!L.p);X.gq=L.g;Object.assign(gfx.Q,{ms:L.ms,rf:L.rf,vs:L.vs,mb:L.mb,pt:L.pt});setGlaze(!!L.cc);for(const l of[W.L.lamp,X.sunL,...(M3.sun?[M3.sun]:[])])if(l.shadow.mapSize.width!=L.s){l.shadow.mapSize.set(L.s,L.s);l.shadow.map?.dispose();l.shadow.map=null}reA()}
 function quality(user){if(user)lv=sv._q==2?5:sv._q==1?0:guess();applyQ()}
 // which tune belongs here
