@@ -2,17 +2,18 @@ import {THREE,V,seed,rnd,noise,fbm,sst,h2,fur,wood,felt,mat,mesh,ell,button,text
 import {RoomEnvironment} from 'three/examples/jsm/environments/RoomEnvironment.js';
 import {TY,MW,MH,H,land,SEC} from './geo.js';
 import {BAKED} from './baked.js';
+import * as gfx from './gfx.js';
 export {TY,MW,MH,H,SEC};
 export const W={};
 export const F=(px,w=700)=>`${w} ${px}px Philosopher, Georgia, serif`;
 export const lerp=(a,b,t)=>a+(b-a)*t,damp=(a,b,k,dt)=>lerp(a,b,1-Math.exp(-k*dt));
 const img=src=>new Promise((r,e)=>{const i=new Image();i.onload=()=>r(i);i.onerror=e;i.src=src});
 export const wd=(g,c,p,ro,par,o={})=>{const m=wood(tint(g,typeof c=='string'?()=>c:c),{color:'#fff',paint:.8,scale:3,...o});if(p)m.position.set(...p);if(ro)m.rotation.set(...ro);par&&par.add(m);return m};
-export const gold=()=>mat('#d6a546',{metalness:1,roughness:.3,envMapIntensity:7});
+export const gold=()=>mat('#d6a546',{metalness:1,roughness:.3,envMapIntensity:2.6});
 export const glow=c=>new THREE.MeshBasicMaterial({color:c,toneMapped:false});
 const MOODS={night:{lamp:50,face:34,hemi:1.15,red:9,blue:1.3,lan:0,exp:1.12},dark:{lamp:2.2,face:4,hemi:.42,red:3,blue:.55,lan:46,exp:1.1},storm:{lamp:26,face:24,hemi:.8,red:26,blue:1.2,lan:0,exp:1.08},sea:{lamp:0,face:0,hemi:1.9,red:1.5,blue:1.25,lan:0,exp:1.15},dawn:{lamp:62,face:44,hemi:1.9,red:0,blue:1.1,lan:0,exp:1.2}};
 export async function buildWorld(canvas,onp){
- const r=W.r=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;
+ const r=W.r=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'high-performance'});r.shadowMap.enabled=true;r.shadowMap.type=THREE.PCFSoftShadowMap;r.toneMapping=THREE.ACESFilmicToneMapping;gfx.init(r);
  const s=W.scene=new THREE.Scene();s.background=new THREE.Color('#0a1320');const pm=new THREE.PMREMGenerator(r);s.environment=pm.fromScene(new RoomEnvironment(),.04).texture;s.environmentIntensity=.09;
  const cam=W.cam=new THREE.PerspectiveCamera(61,16/9,.05,200);s.add(cam);onp(.1);
  const L=W.L={};L.hemi=new THREE.HemisphereLight('#7d9ccc','#3a2620',1.15);
